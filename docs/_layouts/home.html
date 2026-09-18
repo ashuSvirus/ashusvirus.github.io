@@ -1,0 +1,33 @@
+---
+layout: default
+---
+<section class="hero reveal">
+  <img class="hero__mark" src="{{ '/assets/icons/am-mark.svg' | relative_url }}" width="72" height="72" alt="">
+  <p class="hero__brand">{{ site.title }}</p>
+  <h1 class="hero__title">{{ page.headline | default: site.tagline }}</h1>
+  <p class="hero__lede">{{ page.lede | default: site.description }}</p>
+  <div class="hero__actions">
+    <a class="btn btn--primary" href="#posts">Read the writing</a>
+    <a class="btn btn--ghost" href="{{ '/about/' | relative_url }}">About me</a>
+  </div>
+</section>
+
+<section class="posts-section reveal reveal--delay" id="posts">
+  <h2 class="section-title">Recent writing</h2>
+  <ul class="post-list">
+    {% for post in site.posts %}
+    <li class="post-list__item">
+      <a class="post-list__link" href="{{ post.url | relative_url }}">
+        <span class="post-list__title">{{ post.title }}</span>
+        <time class="post-list__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% unless content == blank or content == '' %}
+<section class="home-extra prose reveal reveal--delay-2">
+  {{ content }}
+</section>
+{% endunless %}

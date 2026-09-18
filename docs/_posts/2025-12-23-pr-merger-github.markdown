@@ -1,11 +1,9 @@
 ---
-layout: default
-title:  "Pr Merger to Auto Squash Commits to readable message"
+layout: post
+title:  "Automating My GitHub Squash Workflow"
 date:   2025-12-23 12:00:00 +0530
 categories: github
 ---
-
-# Automating My GitHub Squash Workflow
 
 I love squash commits, but I hate formatting them.
 
