@@ -4,13 +4,34 @@ title: About Me
 permalink: /about/
 ---
 
-My name is Ashutosh Mittal.
+Hi, I'm Ashutosh Mittal. I'm a backend engineer, and I've been building and running production systems since 2016.
 
-I graduated from IIT Roorkee in 2016 with a major in Electronics and Communication Engineering.
+I graduated from IIT Roorkee in 2016 with a degree in Electronics and Communication Engineering.
 
-I have been working in backend development for the last 6 years professionally.
-I started my development journey with HTML and CSS. After 1 year, I picked up PHP for backend development.
-For 2 years I worked with PHP, using frameworks like Laravel and CakePHP.
-The journey has been very interesting — to know more about me, check out my [LinkedIn page](https://www.linkedin.com/in/ashusvirus/){:target="_blank"}.
+### How I got here
 
-My area of interest is backend engineering, infrastructure scaling, and security.
+I started out writing HTML and CSS, and within a year I moved to the backend with PHP. I spent my first couple of years building with Laravel and CakePHP.
+
+Since then my work has moved down the stack, from building features to keeping them up. These days I care most about:
+
+- **Backend engineering:** services and APIs that are easy to reason about and hard to break.
+- **Infrastructure and scaling:** databases that keep growing and migrations that can't cause downtime ([like this one]({% post_url 2022-01-28-mitigating-mysql-downtime %})).
+- **Security:** treating it as part of the design rather than something added at the end.
+
+### Leading teams
+
+Over the years my work has grown from writing code to leading the people who write it. I help teams make sound technical decisions, hire well, and grow engineers into owners of the systems they build. I still like to stay close to the code.
+
+### Things I've built
+
+I like building small tools that remove a daily annoyance:
+
+- **[dropmock](https://github.com/ashusvirus/dropmock){:target="_blank"}:** drop in an OpenAPI spec and get a live mock server, with everything staying on your machine. [Read the post]({% post_url 2026-12-16-dropmock-open-source %}).
+- **[PR Merger](https://github.com/git-mitra/pr_merger){:target="_blank"}:** a Chrome extension that writes clean, consistent squash-merge messages on GitHub. [Read the post]({% post_url 2025-12-23-pr-merger-github %}).
+
+### Get in touch
+
+- GitHub: [ashuSvirus](https://github.com/ashuSvirus){:target="_blank"}
+- LinkedIn: [ashusvirus](https://www.linkedin.com/in/ashusvirus/){:target="_blank"}
+- X / Twitter: [@ashuSvirus](https://x.com/ashuSvirus){:target="_blank"}
+- Email: [ashuSvirus@gmail.com](mailto:ashuSvirus@gmail.com)
