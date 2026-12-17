@@ -17,10 +17,13 @@ Since then my work has moved down the stack, from building features to keeping t
 - **Backend engineering:** services and APIs that are easy to reason about and hard to break.
 - **Infrastructure and scaling:** databases that keep growing and migrations that can't cause downtime ([like this one]({% post_url 2022-01-28-mitigating-mysql-downtime %})).
 - **Security:** treating it as part of the design rather than something added at the end.
+- **AI products:** designing agentic workflows and Video-LLM pipelines that stay fast and cheap enough to run in production.
+
+These days I mostly work in **Go** and **Python**, with **gRPC** between services, running on **Kubernetes** and **AWS**. For data I've worked with **Elasticsearch**, **MongoDB**, **ArangoDB**, **Redis** and **MySQL**.
 
 ### Leading teams
 
-Over the years my work has grown from writing code to leading the people who write it. I help teams make sound technical decisions, hire well, and grow engineers into owners of the systems they build. I still like to stay close to the code.
+For the last few years, a big part of my work has been building teams as well as systems. I care about helping teams make sound technical decisions, hire well, and grow engineers into owners of the systems they build. I still like to stay close to the code.
 
 ### Things I've built
 
