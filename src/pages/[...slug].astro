@@ -1,0 +1,30 @@
+---
+// One page per post, at its old Jekyll URL (e.g. /mysql/downtime/percona/2022/01/28/mitigating-mysql-downtime.html).
+import {render} from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {allPosts, postPath, longDate, href, type Post} from '../lib/site';
+
+export async function getStaticPaths() {
+  return (await allPosts()).map((post) => ({params: {slug: postPath(post).replace(/^\/|\/$/g, '')}, props: {post}}));
+}
+const {post} = Astro.props as {post: Post};
+const {Content} = await render(post);
+---
+<Base title={`${post.data.title} · Ashutosh Mittal`} description={post.data.description} type="article">
+  <Header />
+  <main id="main" class="after">
+    <article class="post">
+      <header class="post-head">
+        <p class="meta"><time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time></p>
+        <h1>{post.data.title}</h1>
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+      <p class="back"><a href={href('/#writing')}>← All writing</a></p>
+    </article>
+  </main>
+  <Footer />
+</Base>

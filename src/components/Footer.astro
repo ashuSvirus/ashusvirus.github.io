@@ -1,0 +1,7 @@
+---
+import {person} from '../data/profile';
+---
+<footer class="foot after">
+  <p data-r>Email is the best way to reach me: <a href={`mailto:${person.email}`}>{person.email}</a></p>
+  <p class="quiet" data-r style="--i:1">© 2026 {person.name} · {person.location}</p>
+</footer>

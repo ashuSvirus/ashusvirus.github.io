@@ -1,0 +1,15 @@
+---
+// /about/, carried over from the old site (its text lives in src/content/about.md).
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {Content} from '../content/about.md';
+---
+<Base title="About · Ashutosh Mittal" description="About Ashutosh Mittal: backend systems, infrastructure, security, AI products, and leading teams.">
+  <Header />
+  <main id="main" class="after post">
+    <header class="post-head"><h1>About me</h1></header>
+    <div class="prose"><Content /></div>
+  </main>
+  <Footer />
+</Base>

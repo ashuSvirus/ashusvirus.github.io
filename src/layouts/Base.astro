@@ -1,0 +1,74 @@
+---
+// Shared page shell: meta tags, font preloads, Person structured data.
+import '../styles/global.css';
+import {person} from '../data/profile';
+import {base} from '../lib/site';
+
+interface Props {title: string; description: string; type?: 'website' | 'article'}
+const {title, description, type = 'website'} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const preview = base !== ''; // the /portfolio preview stays out of search results
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: 'Architect',
+  worksFor: {'@type': 'Organization', name: 'Amagi'},
+  alumniOf: {'@type': 'CollegeOrUniversity', name: 'IIT Roorkee'},
+  address: {'@type': 'PostalAddress', addressLocality: person.location, addressCountry: 'IN'},
+  url: Astro.site?.toString(),
+  sameAs: person.links.map((l) => l.href),
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  {preview && <meta name="robots" content="noindex">}
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
+  <link rel="preload" href={`${base}/fonts/instrument-serif.woff2`} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={`${base}/fonts/inter.woff2`} as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content={type}>
+  <link rel="alternate" type="application/atom+xml" title="Ashutosh Mittal" href={`${base}/feed.xml`}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <!-- js: reserve room for the system canvas. mo: motion is opt-in; reveal targets hide only when motion is allowed -->
+  <!-- theme: apply a saved choice before first paint so there is no flash of the wrong colours -->
+  <script is:inline>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=t==='dark'?'#0f0f0e':'#fafaf8')}}catch(e){}</script>
+  <script is:inline>document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window){document.documentElement.classList.add('mo');setTimeout(()=>{if(!window.__rv)document.documentElement.classList.remove('mo')},3000)}setTimeout(()=>{if(document.querySelector('.story:not(.live)'))document.documentElement.classList.remove('js')},3000)</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <slot />
+  </div>
+  <script is:inline>(()=>{
+    // theme switch. The page starts from the system setting; a click stores the visitor's choice.
+    const root=document.documentElement,btn=document.querySelector('.theme');if(!btn)return;
+    const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    const sync=()=>{btn.setAttribute('aria-pressed',String(dark()));if(!root.dataset.theme)root.dataset.theme=dark()?'dark':'light'};
+    sync();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{if(!localStorage.getItem('theme')){delete root.dataset.theme;sync()}}catch(e){}});
+    btn.addEventListener('click',()=>{
+      const next=dark()?'light':'dark';
+      const set=()=>{root.dataset.theme=next;try{localStorage.setItem('theme',next)}catch(e){}
+        document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=next==='dark'?'#0f0f0e':'#fafaf8');btn.setAttribute('aria-pressed',String(next==='dark'))};
+      if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return set();
+      const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+      root.classList.add('theming');
+      const vt=document.startViewTransition(set);
+      vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${end}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:'::view-transition-new(root)'}));
+      vt.finished.finally(()=>root.classList.remove('theming'));
+    });
+  })()</script>
+  <script is:inline>(()=>{if(!document.documentElement.classList.contains('mo'))return;window.__rv=1;const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add('in');io.unobserve(e.target)}});setTimeout(()=>document.querySelectorAll('[data-r]').forEach(el=>io.observe(el)),350)})()</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {href} from '../lib/site';
+import {person, now, story, experience, education, writing} from '../data/profile';
+
+const description = 'Ashutosh Mittal, Architect at Amagi with a background in engineering management. 10+ years building backend systems: live events at ~80% lower cloud cost, AI video at 6× lower latency.';
+const external = {target: '_blank', rel: 'noopener'};
+---
+<Base title="Ashutosh Mittal · Architect at Amagi" description={description}>
+  <Header home />
+
+  <main id="main">
+    <!-- The story: text steps on the left, one sticky canvas on the right that illustrates each step. -->
+    <section class="story" aria-label="Introduction and selected work">
+      <div class="step intro" data-scene="0">
+        <h1>{person.name.split(' ').map((word, i) => <><span class="w"><span style={`--i:${i}`}>{word}</span></span>{' '}</>)}</h1>
+        <p class="role">{person.role.split(' · ').map((part, i) => <>{i > 0 && <span class="sep"> · </span>}<span class="nw">{part}</span></>)}</p>
+        <p class="lede"><span class="num">10+</span> years building backend systems, and leading the teams that run them.</p>
+        <p class="now">{now}</p>
+        <p class="contact-row">
+          <a href={`mailto:${person.email}`}>Email</a>
+          {person.links.map((l) => <a href={l.href} {...external}>{l.label}</a>)}
+        </p>
+      </div>
+
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+
+      {story.map((s, i) => (
+        <div class="step" data-scene={i + 1} id={i === 0 ? 'work' : undefined}>
+          <div class="body" data-r>
+            {s.kicker && <h2>{s.kicker}</h2>}
+            {s.title && <h3>{s.title}</h3>}
+            {s.body && <p>{s.body.map((r) => ('num' in r ? <span class="num">{r.num}</span> : r.text))}</p>}
+            {s.result && <p class="res">{s.result.map((r) => ('num' in r ? <span class="num">{r.num}</span> : r.text))}</p>}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <div class="after">
+      <section id="experience" aria-labelledby="xp-h">
+        <h2 id="xp-h" data-r>Experience</h2>
+        <ol class="rows">
+          {experience.map((x, i) => (
+            <li data-r style={`--i:${i + 1}`}><span class="yr">{x.years}</span><span><span class="org">{x.org}</span> <span class="sub">· {x.role}</span><span class="note">{x.note}</span></span></li>
+          ))}
+        </ol>
+        <p class="more" data-r style="--i:6">{education}</p>
+      </section>
+
+      <section id="writing" aria-labelledby="wr-h">
+        <h2 id="wr-h" data-r>Open source and writing</h2>
+        <ul class="rows links-list">
+          {writing.map((w, i) => (
+            <li data-r style={`--i:${i + 1}`}><span><a href={href(w.href)}>{w.title}</a><span class="sub">{w.note}</span></span><span class="yr">{w.year}</span></li>
+          ))}
+        </ul>
+      </section>
+
+    </div>
+  </main>
+
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/systems.js';
+</script>
