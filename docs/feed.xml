@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Ashutosh Mittal</title>
+  <link href="https://ashutoshmittal.me/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://ashutoshmittal.me/" rel="alternate" type="text/html"/>
+  <id>https://ashutoshmittal.me/feed.xml</id>
+  <updated>2026-12-16T06:30:00.000Z</updated>
+  <author><name>Ashutosh Mittal</name></author>
+  <entry>
+    <title>dropmock: Drop an OpenAPI Spec, Get a Live Mock Server</title>
+    <link href="https://ashutoshmittal.me/open-source/openapi/tooling/2026/12/16/dropmock-open-source.html" rel="alternate" type="text/html"/>
+    <id>https://ashutoshmittal.me/open-source/openapi/tooling/2026/12/16/dropmock-open-source.html</id>
+    <published>2026-12-16T06:30:00.000Z</published>
+    <updated>2026-12-16T06:30:00.000Z</updated>
+    <summary>Drop in an OpenAPI or Swagger spec and get a live mock server, with everything staying on your machine.</summary>
+    <content type="html">&lt;p&gt;Today I open sourced &lt;strong&gt;dropmock&lt;/strong&gt;. You give it an OpenAPI or Swagger spec and it gives you a live mock server. There’s nothing else to set up, and the spec and data stay on your machine.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/ashusvirus/dropmock&quot;&gt;&lt;strong&gt;ashusvirus/dropmock on GitHub&lt;/strong&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;why-i-built-it&quot;&gt;Why I built it&lt;/h2&gt;
+&lt;p&gt;The API contract is almost always ready before the API is. The spec has been reviewed and agreed on, and the frontend, the mobile app and the other service teams all want to start building against it. The backend is still a week away.&lt;/p&gt;
+&lt;p&gt;The usual fixes all have a cost. You can hand-write stubs that drift from the spec by Friday. You can learn a mocking tool’s own config format, or upload your spec to a hosted service, which is a hard no for most internal APIs.&lt;/p&gt;
+&lt;p&gt;What I wanted was simpler: &lt;strong&gt;the spec already describes the API, so the spec should be enough.&lt;/strong&gt; Drop it in and get URLs you can call. The responses should match the schema, and a &lt;code&gt;POST&lt;/code&gt; followed by a &lt;code&gt;GET&lt;/code&gt; should behave like a real API. Nothing should leave my laptop.&lt;/p&gt;
+&lt;p&gt;That’s dropmock.&lt;/p&gt;
+&lt;h2 id=&quot;what-it-does&quot;&gt;What it does&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Responses come from your spec.&lt;/strong&gt; It uses &lt;code&gt;example&lt;/code&gt; first, then &lt;code&gt;enum&lt;/code&gt; / &lt;code&gt;format&lt;/code&gt;, and falls back to sensible values based on field names, so &lt;code&gt;email&lt;/code&gt; looks like an email and &lt;code&gt;createdAt&lt;/code&gt; looks like a timestamp.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Bodies follow the schema&lt;/strong&gt; in both directions, including &lt;code&gt;readOnly&lt;/code&gt; and &lt;code&gt;writeOnly&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;CRUD works out of the box.&lt;/strong&gt; It infers collections (&lt;code&gt;/pets&lt;/code&gt;) and items (&lt;code&gt;/pets/{id}&lt;/code&gt;) from your paths and keeps an in-memory store, so what you &lt;code&gt;POST&lt;/code&gt; comes back on the next &lt;code&gt;GET&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Routing is sane.&lt;/strong&gt; When both match, a static path like &lt;code&gt;/pets/mine&lt;/code&gt; wins over &lt;code&gt;/pets/{id}&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It accepts both formats:&lt;/strong&gt; OpenAPI 3 and Swagger 2, in YAML or JSON.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;There’s a live UI&lt;/strong&gt; that lists every operation in the spec and shows the request/response traffic as it happens.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;CORS is &lt;code&gt;*&lt;/code&gt;&lt;/strong&gt;, so a frontend on any port can call it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;State lives in memory and is gone when the process stops. That’s deliberate: it’s a mock, not a database.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://raw.githubusercontent.com/ashusvirus/dropmock/main/docs/images/intake.png&quot; alt=&quot;dropmock intake screen: drop or paste a spec&quot;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://raw.githubusercontent.com/ashusvirus/dropmock/main/docs/images/live.png&quot; alt=&quot;dropmock live view: operations and live traffic&quot;&gt;&lt;/p&gt;
+&lt;h2 id=&quot;how-to-use-it&quot;&gt;How to use it&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;1. Run it&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;With Docker:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;git&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; clone&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; https://github.com/ashusvirus/dropmock.git&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;cd&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; dropmock&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;docker&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; compose&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; up&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; --build&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Or with Node 20+:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;npm&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; install&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;npm&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; start&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Open &lt;a href=&quot;http://localhost:4310&quot;&gt;http://localhost:4310&lt;/a&gt;. That’s it. The only settings are &lt;code&gt;PORT&lt;/code&gt; (default &lt;code&gt;4310&lt;/code&gt;) and &lt;code&gt;HOST&lt;/code&gt; (default &lt;code&gt;0.0.0.0&lt;/code&gt;). You can check that it’s up at &lt;code&gt;/api/health&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;2. Create a mock&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;The easiest way is to drag your spec file into the UI or paste it in. To script it, &lt;code&gt;POST&lt;/code&gt; the spec to &lt;code&gt;/api/mocks&lt;/code&gt;. The repo ships with a sample Petstore spec:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; http://localhost:4310/api/mocks&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -H&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; 'content-type: application/json'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  --data-binary&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; @public/examples/petstore.yaml&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You get back an id and a base URL for your mock:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;json&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#7EE787&quot;&gt;  &quot;id&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;: &lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;&quot;a1b2c3d4&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#7EE787&quot;&gt;  &quot;title&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;: &lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;&quot;Petstore&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#7EE787&quot;&gt;  &quot;version&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;: &lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;&quot;1.0.0&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#7EE787&quot;&gt;  &quot;baseUrl&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;: &lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;&quot;http://localhost:4310/m/a1b2c3d4&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#7EE787&quot;&gt;  &quot;operations&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;: [ &lt;/span&gt;&lt;span style=&quot;--shiki-light:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FFA198;--shiki-dark-font-style:italic&quot;&gt;...&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt; ]&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;3. Call it like the real API&lt;/strong&gt;&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;ID&lt;/span&gt;&lt;span style=&quot;--shiki-light:#D73A49;--shiki-dark:#FF7B72&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;a1b2c3d4&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#D73A49;--shiki-dark:#FF7B72&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;http://localhost:4310/m/&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$ID&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6A737D;--shiki-dark:#8B949E&quot;&gt;# List pets (a page generated from the schema)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets&quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6A737D;--shiki-dark:#8B949E&quot;&gt;# Get one pet&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets/99&quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6A737D;--shiki-dark:#8B949E&quot;&gt;# Create a pet; it's kept in memory for later GETs&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -H&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; 'content-type: application/json'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -d&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; '{&quot;name&quot;:&quot;Nemo&quot;,&quot;tag&quot;:&quot;fish&quot;}'&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6A737D;--shiki-dark:#8B949E&quot;&gt;# Replace, patch, delete&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets/99&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -X&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; PUT&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -H&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; 'content-type: application/json'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -d&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; '{&quot;name&quot;:&quot;Marlin&quot;,&quot;tag&quot;:&quot;fish&quot;,&quot;status&quot;:&quot;pending&quot;}'&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets/99&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -X&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; PATCH&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -H&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; 'content-type: application/json'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -d&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; '{&quot;name&quot;:&quot;Dory&quot;}'&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -o&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; /dev/null&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -w&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; '%{http_code}\n'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/v1/pets/99&quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -X&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; DELETE&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;strong&gt;4. See what’s hitting it&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Watch the traffic live in the UI, or pull it from the API:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;http://localhost:4310/api/mocks/&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$ID&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/traffic&quot;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;h2 id=&quot;a-tiny-example-start-to-finish&quot;&gt;A tiny example, start to finish&lt;/h2&gt;
+&lt;p&gt;You don’t need a full spec file. Here’s a one-endpoint API sent inline:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; http://localhost:4310/api/mocks&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -H&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; 'content-type: application/json'&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#FF7B72&quot;&gt; \&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt;  -d&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; '{&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;    &quot;openapi&quot;: &quot;3.0.3&quot;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;    &quot;info&quot;: { &quot;title&quot;: &quot;Hello&quot;, &quot;version&quot;: &quot;1.0.0&quot; },&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;    &quot;paths&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;      &quot;/hello&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;        &quot;get&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;          &quot;responses&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;            &quot;200&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;              &quot;description&quot;: &quot;ok&quot;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;              &quot;content&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                &quot;application/json&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                  &quot;schema&quot;: {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                    &quot;type&quot;: &quot;object&quot;,&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                    &quot;properties&quot;: { &quot;message&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;example&quot;: &quot;hi&quot; } }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                  }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;                }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;              }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;            }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;          }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;        }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;      }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;    }&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;  }'&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Take the &lt;code&gt;baseUrl&lt;/code&gt; from the response and call it:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;bash&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6F42C1;--shiki-dark:#FFA657&quot;&gt;curl&lt;/span&gt;&lt;span style=&quot;--shiki-light:#005CC5;--shiki-dark:#79C0FF&quot;&gt; -s&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt; &quot;&lt;/span&gt;&lt;span style=&quot;--shiki-light:#24292E;--shiki-dark:#E6EDF3&quot;&gt;$BASE&lt;/span&gt;&lt;span style=&quot;--shiki-light:#032F62;--shiki-dark:#A5D6FF&quot;&gt;/hello&quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span style=&quot;--shiki-light:#6A737D;--shiki-dark:#8B949E&quot;&gt;# {&quot;message&quot;:&quot;hi&quot;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;h2 id=&quot;try-it&quot;&gt;Try it&lt;/h2&gt;
+&lt;p&gt;dropmock is MIT licensed. If it saves you a week of waiting on a backend, I’d love to hear about it. If it breaks on your spec, I’d love to hear that even more. Issues and PRs are welcome.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/ashusvirus/dropmock&quot;&gt;&lt;strong&gt;github.com/ashusvirus/dropmock&lt;/strong&gt;&lt;/a&gt;&lt;/p&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Automating My GitHub Squash Workflow</title>
+    <link href="https://ashutoshmittal.me/github/2025/12/23/pr-merger-github.html" rel="alternate" type="text/html"/>
+    <id>https://ashutoshmittal.me/github/2025/12/23/pr-merger-github.html</id>
+    <published>2025-12-23T06:30:00.000Z</published>
+    <updated>2025-12-23T06:30:00.000Z</updated>
+    <summary>A small Chrome extension that writes clean squash-merge messages on GitHub.</summary>
+    <content type="html">&lt;p&gt;I love squash commits, but I hate formatting them.&lt;/p&gt;
+&lt;p&gt;Every PR merge involved the same tedious dance: copying the Jira ticket numbers, formatting the title to match our &lt;code&gt;feat(scope):&lt;/code&gt; convention, and manually pasting it all into GitHub’s merge box.&lt;/p&gt;
+&lt;p&gt;So, I built a Chrome extension to do it for me.&lt;/p&gt;
+&lt;h2 id=&quot;the-problem&quot;&gt;The Problem&lt;/h2&gt;
+&lt;p&gt;GitHub’s default squash message is just a list of every commit message in the branch. It’s noisy and often useless. I wanted a clean, standardized format:&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;text&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span&gt;feat(billing): Fix race condition in invoice generation&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;Tickets:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;- https://jira.company.com/browse/BILL-123&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;- https://jira.company.com/browse/BILL-456&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;PR: #1024&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;h2 id=&quot;the-solution-pr-merger-️&quot;&gt;The Solution: PR Merger ⚡️&lt;/h2&gt;
+&lt;p&gt;I wrote a simple extension that injects an &lt;strong&gt;“✨ Auto Squash”&lt;/strong&gt; button right into the GitHub UI.&lt;/p&gt;
+&lt;p&gt;When clicked, it scans the page DOM, grabs the branch name (to determine if it’s a &lt;code&gt;feat&lt;/code&gt;, &lt;code&gt;fix&lt;/code&gt;, or &lt;code&gt;chore&lt;/code&gt;), extracts all ticket references from the description, and formats perfectly according to my preferences.&lt;/p&gt;
+&lt;p&gt;Instead of fighting with GitHub’s hidden form inputs, I built a non-intrusive &lt;strong&gt;Sidebar UI&lt;/strong&gt; that slides in from the right. It gives me a single “Copy All” box, so I can review the message and paste it with one click.&lt;/p&gt;
+&lt;h2 id=&quot;how-it-works&quot;&gt;How it Works&lt;/h2&gt;
+&lt;p&gt;It’s a lightweight &lt;code&gt;content.js&lt;/code&gt; script &amp;lt; 200 lines. No API tokens, no complexity. It just observes the DOM and helps you out when you need it.&lt;/p&gt;
+&lt;p&gt;You can check out the source code (and install it yourself) here:&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://github.com/git-mitra/pr_merger&quot;&gt;&lt;strong&gt;git-mitra/pr_merger on GitHub&lt;/strong&gt;&lt;/a&gt;&lt;/p&gt;
+</content>
+  </entry>
+  <entry>
+    <title>Mitigating MySQL Downtime for big migrations</title>
+    <link href="https://ashutoshmittal.me/mysql/downtime/percona/2022/01/28/mitigating-mysql-downtime.html" rel="alternate" type="text/html"/>
+    <id>https://ashutoshmittal.me/mysql/downtime/percona/2022/01/28/mitigating-mysql-downtime.html</id>
+    <published>2022-01-28T16:40:21.000Z</published>
+    <updated>2022-01-28T16:40:21.000Z</updated>
+    <summary>Changing indexes on a 15 GB MySQL table without downtime, with Percona’s pt-online-schema-change.</summary>
+    <content type="html">&lt;p&gt;I have been using MySQL for the last 3 years. In the beginning, the data size was small and manageable.&lt;/p&gt;
+&lt;p&gt;The problem started occurring when one of our tables grew to a size of 15 GB.&lt;/p&gt;
+&lt;p&gt;But 15 GB is nothing for MySQL, right? That’s what we thought.&lt;/p&gt;
+&lt;p&gt;Digging deeper we found that our index size was also 15GB. This can be solved if keep on increasing the database systems’ size and upgrade it.&lt;/p&gt;
+&lt;p&gt;To remove indexes, MySQL has &lt;code&gt;drop index&lt;/code&gt; available with multiple options like&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;plaintext&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span&gt;algorithm_option:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;    ALGORITHM [=] {DEFAULT | INPLACE | COPY}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;lock_option:&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;    LOCK [=] {DEFAULT | NONE | SHARED | EXCLUSIVE}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;There are still things we need to consider before running this, like what will happen if the table is heavily used and updated very frequently.
+To avoid that we can do the following things&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Create New table&lt;/li&gt;
+&lt;li&gt;Copy data to the new table&lt;/li&gt;
+&lt;li&gt;Create procedures for inserts/updates in the original table&lt;/li&gt;
+&lt;li&gt;Drop index ( or any heavy operation, like optimize table )&lt;/li&gt;
+&lt;li&gt;Rename the table back to original&lt;/li&gt;
+&lt;li&gt;Drop old table&lt;/li&gt;
+&lt;li&gt;Drop procedures&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Those are a lot of things. Wish we had a tool for this, so we could just automate it.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Percona Toolkit by Percona&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;More specifically for this change, we need pt-online-schema-change &lt;a href=&quot;https://www.percona.com/doc/percona-toolkit/LATEST/pt-online-schema-change.html&quot;&gt;https://www.percona.com/doc/percona-toolkit/LATEST/pt-online-schema-change.html&lt;/a&gt;
+With this tool, any operation related to the schema can be done in the background.&lt;/p&gt;
+&lt;pre class=&quot;astro-code astro-code-themes github-light github-dark-default&quot; style=&quot;--shiki-light:#24292e;--shiki-dark:#e6edf3;--shiki-light-bg:#fff;--shiki-dark-bg:#0d1117; overflow-x: auto;&quot; tabindex=&quot;0&quot; data-language=&quot;plaintext&quot;&gt;&lt;code&gt;&lt;span class=&quot;line&quot;&gt;&lt;span&gt;pt-online-schema-change --alter=\&quot;ADD INDEX big_table_name (some_column_name)\&quot; \\ &lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;--analyze-before-swap --recursion-method=none D=db_name,t=big_table_name,h=hostname,\\&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;line&quot;&gt;&lt;span&gt;u=user_name --ask-pass --preserve-triggers --execute&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Above is a simple add index operation. Even if the table is big, in the options we can specify how much CPU should be maintained. How many resources could be consumed by this utility.&lt;/p&gt;
+&lt;p&gt;What if you had replicas, and the lag becomes higher than usual. We can skip checks for them to avoid interruption.
+List of options which can be passed are available here
+&lt;a href=&quot;https://www.percona.com/doc/percona-toolkit/3.0/pt-online-schema-change.html#options&quot;&gt;https://www.percona.com/doc/percona-toolkit/3.0/pt-online-schema-change.html#options&lt;/a&gt;&lt;/p&gt;
+</content>
+  </entry>
+</feed>
